@@ -4,86 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E0B1A">
 <title>Cloud Moods Live</title>
-<!-- Audience page (?c=CODE) and projector screen (?c=CODE&screen=1) for Cloud Moods show mode.
+<!-- Audience page (?c=CODE) and projector screen (?c=CODE&screen=1) for Cloud Moods live show.
      Talks only to the public impro_show_* functions (supabase/show_live.sql) with the publishable key. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
   :root {
-    --bg: #111116; --surface: #1B1B23; --surface-2: #252530; --border: #30303C;
-    --text: #F5F2FF; --muted: #9E9AB0; --accent: #9A7BFF; --on-accent: #191323; --danger: #FF997C; --good: #78D9B0;
+    --bg: #0E0B1A; --surface: rgba(255,255,255,.05); --surface-2: rgba(255,255,255,.08); --border: rgba(255,255,255,.12);
+    --text: #FFF7EA; --muted: #8E86A8; --gold: #FFC85C; --on-gold: #1A1200; --pink: #FF8FB3; --mint: #6FE3D0; --red: #FF4D4D;
+    --display: Unbounded, Manrope, system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { min-height: 100vh; -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { min-height: 100vh; -webkit-text-size-adjust: 100%;
+    background: radial-gradient(ellipse 70% 55% at 50% 38%, rgba(255,210,130,.13), rgba(255,210,130,.04) 55%, transparent 75%), var(--bg); background-attachment: fixed; }
   [hidden] { display: none !important; }
   .muted { color: var(--muted); }
+  .center { text-align: center; }
+  button { font: inherit; cursor: pointer; border: 0; }
+  a { color: inherit; }
+
+  .onair { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--red); }
+  .onair::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: pulse 1.6s ease-in-out infinite; }
+  .brand { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+  @keyframes pulse { 50% { opacity: .35; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+  .rise { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
+
+  /* Scene lines, same colors as the app */
+  .line .k { font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 6px; }
+  .line .v { font-family: var(--display); font-weight: 600; margin: 0; line-height: 1.18; overflow-wrap: anywhere; }
+  .who .k { color: var(--pink); } .where .k { color: var(--mint); } .what .k { color: var(--gold); }
 
   /* Audience (phone) */
-  .audience { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
-  .brand { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; }
-  .card { background: var(--surface); border-radius: 22px; padding: 18px; }
-  .label { font-size: 12px; font-weight: 800; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; margin: 0 0 8px; }
-  .game { font-size: 26px; font-weight: 800; margin: 0; line-height: 1.2; }
-  .ask { font-size: 17px; line-height: 1.4; margin: 10px 0 0; }
-  .ask b { font-weight: 800; }
+  .audience { max-width: 520px; margin: 0 auto; padding: 18px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 18px; }
+  .label { font-size: 12px; font-weight: 800; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; margin: 0 0 8px; }
+  .game { font-family: var(--display); font-size: 24px; font-weight: 800; margin: 0; line-height: 1.2; }
+  .ask { font-size: 17px; line-height: 1.45; margin: 10px 0 0; }
+  .ask b { font-weight: 800; color: var(--gold); }
+  .a-scene { display: flex; flex-direction: column; gap: 14px; }
+  .a-scene .v { font-size: 20px; }
   form { display: flex; gap: 8px; margin-top: 12px; }
-  input[type=text] { flex: 1; min-width: 0; height: 50px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 0 14px; font-size: 16px; }
-  button { font: inherit; cursor: pointer; border: 0; }
-  .send { height: 50px; padding: 0 18px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 16px; }
+  input[type=text] { flex: 1; min-width: 0; height: 52px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 0 14px; font: inherit; font-size: 16px; }
+  input[type=text]:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .send { height: 52px; padding: 0 18px; border-radius: 999px; background: var(--gold); color: var(--on-gold); font-weight: 800; font-size: 16px; }
   .send:disabled { opacity: .5; cursor: default; }
   .status { min-height: 20px; font-size: 14px; margin: 8px 0 0; }
-  .status.ok { color: var(--good); } .status.err { color: var(--danger); }
+  .status.ok { color: var(--mint); } .status.err { color: var(--red); }
   .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .team-btn { min-height: 76px; border-radius: 18px; background: var(--surface-2); color: var(--text); border: 2px solid var(--border); font-size: 18px; font-weight: 800; padding: 10px; overflow-wrap: anywhere; }
-  .team-btn.mine { border-color: var(--accent); background: #352A50; }
-  .score { display: flex; justify-content: center; align-items: baseline; gap: 14px; font-size: 18px; font-weight: 800; flex-wrap: wrap; text-align: center; }
-  .score .num { font-size: 34px; }
-  .center { text-align: center; }
+  .team-btn { min-height: 80px; border-radius: 20px; background: var(--surface-2); color: var(--text); border: 2px solid var(--border); font-family: var(--display); font-size: 16px; font-weight: 600; padding: 10px; overflow-wrap: anywhere; transition: transform .15s; }
+  .team-btn:active { transform: scale(.97); }
+  .team-btn[data-team="0"].mine { border-color: var(--pink); background: rgba(255,143,179,.16); }
+  .team-btn[data-team="1"].mine { border-color: var(--mint); background: rgba(111,227,208,.14); }
+  .score { display: flex; justify-content: center; align-items: baseline; gap: 14px; font-weight: 800; flex-wrap: wrap; text-align: center; }
+  .score .num { font-family: var(--display); font-size: 34px; }
+  .get { text-align: center; background: rgba(255,200,92,.08); border-color: rgba(255,200,92,.3); }
+  .get h2 { font-family: var(--display); font-size: 20px; margin: 0 0 6px; }
+  .get p { margin: 0 0 14px; color: var(--muted); line-height: 1.45; }
+  .stores { display: flex; flex-direction: column; gap: 10px; }
+  .store { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; border-radius: 999px; background: var(--gold); color: var(--on-gold); font-weight: 800; font-size: 16px; text-decoration: none; }
+  .store.alt { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
 
   /* Projector */
   .screen { min-height: 100vh; padding: 4vh 4vw; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; gap: 3vh 4vw; }
   .screen .head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
-  .screen .brand { font-size: 2vh; }
-  .screen .count { font-size: 2.4vh; color: var(--muted); font-weight: 800; letter-spacing: .1em; }
+  .screen .onair { font-size: 2.2vh; }
+  .screen .brand { font-size: 2.2vh; }
   .screen .main { display: flex; flex-direction: column; justify-content: center; gap: 3vh; min-width: 0; }
   .screen .game { font-size: 8vh; }
   .screen .ask { font-size: 3.6vh; color: var(--muted); margin: 0; }
-  .screen .pick { font-size: 4.6vh; font-weight: 800; color: var(--accent); margin: 0; }
+  .screen .pick { font-family: var(--display); font-size: 4.6vh; font-weight: 600; color: var(--gold); margin: 0; }
   .screen .stage { font-size: 3vh; color: var(--muted); margin: 0; }
+  .s-scene { display: flex; flex-direction: column; justify-content: center; gap: 4.5vh; min-width: 0; }
+  .s-scene .k { font-size: 2.4vh; }
+  .s-scene .v { font-size: 7vh; }
   .screen .side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; }
-  .timer { font-size: 18vh; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
-  .timer.done { color: var(--danger); }
-  .qr-box { background: #fff; border-radius: 2vh; padding: 1.4vh; line-height: 0; }
+  .timer { font-family: var(--display); font-size: 16vh; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  .timer.done { color: var(--red); animation: pulse .8s ease-in-out infinite; }
+  .qr-box { background: #fff; border-radius: 2.4vh; padding: 1.6vh; line-height: 0; }
   .qr-box svg { width: 22vh; height: 22vh; }
-  .qr-hint { font-size: 2.2vh; color: var(--muted); text-align: center; max-width: 26vh; }
-  .board { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 3vw; background: var(--surface); border-radius: 3vh; padding: 2.4vh 3vw; }
-  .board .name { font-size: 4vh; font-weight: 800; overflow-wrap: anywhere; }
-  .board .name.right { text-align: right; }
-  .board .pts { font-size: 10vh; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .votebar { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; gap: 2vw; align-items: center; font-size: 4vh; font-weight: 800; }
-  .bar { height: 4vh; border-radius: 2vh; background: var(--surface-2); overflow: hidden; display: flex; }
-  .bar span { display: block; height: 100%; background: var(--accent); transition: width .4s; }
-  .bar span + span { background: var(--good); }
-  .big-message { display: flex; flex-direction: column; justify-content: center; gap: 3vh; }
-  .big-message .game { font-size: 9vh; }
+  .qr-hint { font-size: 2.2vh; color: var(--muted); text-align: center; max-width: 28vh; line-height: 1.35; }
+  .board { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 3vw; background: var(--surface); border: 1px solid var(--border); border-radius: 3vh; padding: 2.2vh 3vw; }
+  .board .name { font-family: var(--display); font-size: 3.6vh; font-weight: 600; overflow-wrap: anywhere; }
+  .board .name.left { color: var(--pink); } .board .name.right { text-align: right; color: var(--mint); }
+  .board .pts { font-family: var(--display); font-size: 9vh; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .pts span { display: inline-block; }
+  .pts .bump { animation: bump .7s cubic-bezier(.2,1.6,.4,1); color: var(--gold); }
+  @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
+  .votebar { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; gap: 2vw; align-items: center; font-family: var(--display); font-size: 3.6vh; font-weight: 800; }
+  .votebar .v0 { color: var(--pink); } .votebar .v1 { color: var(--mint); }
+  .bar { height: 4.4vh; border-radius: 2.2vh; background: var(--surface-2); overflow: hidden; display: flex; }
+  .bar span { display: block; height: 100%; background: var(--pink); transition: width .5s cubic-bezier(.2,.8,.2,1); }
+  .bar span + span { background: var(--mint); }
+  /* Before the show and at the finale the QR takes the middle of the screen. */
+  .welcome { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 7vw; }
+  .welcome .title { font-family: var(--display); font-size: 8vh; font-weight: 800; margin: 0 0 2vh; line-height: 1.1; max-width: 50vw; }
+  .welcome .sub { font-size: 3.2vh; color: var(--muted); margin: 0; max-width: 46vw; line-height: 1.4; }
+  .welcome .qr-box svg { width: 40vh; height: 40vh; }
+  .screen.welcoming .side, .screen.welcoming .main, .screen.welcoming .s-scene { display: none; }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  @media (prefers-reduced-motion: reduce) { .rise, .onair::before, .pts .bump, .timer.done { animation: none; } }
 </style>
 </head>
 <body>
 <main id="audience" class="audience" hidden>
-  <div class="brand">Cloud Moods · <span data-t="live"></span></div>
-  <section class="card">
+  <div class="top"><span class="onair" data-t="live"></span><span class="brand">Cloud Moods</span></div>
+  <section class="card" id="a-game-card">
     <p class="label" id="a-count"></p>
     <h1 class="game" id="a-title"></h1>
     <p class="ask" id="a-ask"></p>
   </section>
-  <section class="card">
-    <p class="label" data-t="ideaTitle"></p>
-    <form id="a-form" autocomplete="off">
-      <input id="a-input" type="text" maxlength="80" required>
-      <button class="send" id="a-send" type="submit" data-t="send"></button>
-    </form>
-    <p class="status" id="a-status" role="status"></p>
+  <section class="card a-scene" id="a-scene" hidden>
+    <div class="line who"><p class="k" data-t="who"></p><p class="v" id="a-who"></p></div>
+    <div class="line where"><p class="k" data-t="where"></p><p class="v" id="a-where"></p></div>
+    <div class="line what"><p class="k" data-t="what"></p><p class="v" id="a-what"></p></div>
   </section>
   <section class="card" id="a-vote" hidden>
     <p class="label" data-t="voteTitle"></p>
@@ -94,31 +134,56 @@
     <p class="status" id="a-vote-status" role="status"></p>
   </section>
   <section class="card">
+    <p class="label" data-t="ideaTitle"></p>
+    <form id="a-form" autocomplete="off">
+      <input id="a-input" type="text" maxlength="80" required>
+      <button class="send" id="a-send" type="submit" data-t="send"></button>
+    </form>
+    <p class="status" id="a-status" role="status"></p>
+  </section>
+  <section class="card" id="a-score-card">
     <p class="label center" data-t="score"></p>
     <div class="score"><span id="a-t0"></span><span class="num" id="a-s0">0</span><span class="muted">:</span><span class="num" id="a-s1">0</span><span id="a-t1"></span></div>
+  </section>
+  <section class="card get">
+    <h2 data-t="getTitle"></h2>
+    <p data-t="getText"></p>
+    <div class="stores">
+      <a class="store" id="get-ios" href="https://apps.apple.com/app/id6832790202" target="_blank" rel="noopener" data-t="appStore"></a>
+      <a class="store" id="get-android" href="https://play.google.com/store/apps/details?id=com.hommas.cloudmoods" target="_blank" rel="noopener" data-t="googlePlay"></a>
+    </div>
   </section>
 </main>
 
 <main id="screen" class="screen" hidden>
-  <div class="head"><div class="brand">Cloud Moods · <span data-t="live"></span></div><div class="count" id="s-count"></div></div>
-  <div class="main" id="s-main">
-    <h1 class="game" id="s-title"></h1>
+  <div class="head"><span class="onair" data-t="live"></span><span class="brand" id="s-count">Cloud Moods</span></div>
+  <div class="main" id="s-main" hidden>
+    <h1 class="game rise" id="s-title"></h1>
     <p class="ask" id="s-ask"></p>
-    <p class="pick" id="s-pick" hidden></p>
+    <p class="pick rise" id="s-pick" hidden></p>
     <p class="stage" id="s-stage" hidden></p>
   </div>
-  <div class="big-message" id="s-message" hidden><h1 class="game" id="s-message-title"></h1></div>
+  <div class="s-scene" id="s-scene" hidden>
+    <div class="line who"><p class="k" data-t="who"></p><p class="v" id="s-who"></p></div>
+    <div class="line where"><p class="k" data-t="where"></p><p class="v" id="s-where"></p></div>
+    <div class="line what"><p class="k" data-t="what"></p><p class="v" id="s-what"></p></div>
+  </div>
+  <div class="welcome" id="s-welcome" hidden>
+    <div><h1 class="title" id="s-welcome-title"></h1><p class="sub" data-t="scanBig"></p></div>
+    <div class="qr-box" id="s-qr-big"></div>
+  </div>
   <div class="side">
     <div class="timer" id="s-timer" hidden></div>
     <div class="qr-box" id="s-qr"></div>
     <div class="qr-hint" data-t="scan"></div>
   </div>
-  <div class="votebar" id="s-vote" hidden><span id="s-v0">0</span><div class="bar"><span id="s-b0"></span><span id="s-b1"></span></div><span id="s-v1">0</span></div>
-  <div class="board"><div class="name" id="s-t0"></div><div class="pts"><span id="s-s0">0</span> : <span id="s-s1">0</span></div><div class="name right" id="s-t1"></div></div>
+  <div class="votebar" id="s-vote" hidden><span class="v0" id="s-v0">0</span><div class="bar"><span id="s-b0"></span><span id="s-b1"></span></div><span class="v1" id="s-v1">0</span></div>
+  <div class="board" id="s-board"><div class="name left" id="s-t0"></div><div class="pts"><span id="s-s0">0</span> : <span id="s-s1">0</span></div><div class="name right" id="s-t1"></div></div>
 </main>
+<canvas id="confetti" hidden></canvas>
 
 <main id="missing" class="audience" hidden>
-  <div class="brand">Cloud Moods</div>
+  <div class="top"><span class="brand">Cloud Moods</span></div>
   <section class="card"><h1 class="game" data-t="missing"></h1><p class="ask muted" data-t="missingHint"></p></section>
 </main>
 
@@ -129,22 +194,29 @@
   const SUPABASE_KEY = 'sb_publishable_LKvdvSBQI8PG24TMmDztOw_FO_dRj07'; // publishable, safe in a page
   const POLL_AUDIENCE_MS = 4000;
   const POLL_SCREEN_MS = 2000;
+  const CONFETTI_MS = 2600;
 
   const TEXT = {
     uk: {
-      live: 'Шоу', ideaTitle: 'Твоя ідея для сцени', send: 'Надіслати', placeholder: 'Місце, професія, ситуація…',
+      live: 'Наживо', ideaTitle: 'Твоя ідея для сцени', send: 'Надіслати', placeholder: 'Місце, професія, ситуація…',
       sent: 'Дякуємо! Ведучий бачить твою ідею.', limit: 'Забагато ідей за хвилину. Зачекай трохи.', failed: 'Не вийшло надіслати. Спробуй ще раз.',
       voteTitle: 'Голосуй за команду', voted: 'Голос враховано. Можна змінити до кінця голосування.', voteClosed: 'Голосування вже закрите.',
       score: 'Рахунок', gameOf: (n, t) => `Гра ${n} з ${t}`, askPrefix: 'Ведучий питає:', soon: 'Шоу скоро почнеться', finale: 'Фінал!',
-      scan: 'Скануй, щоб пропонувати ідеї та голосувати', pick: 'Тема від залу:', onStage: 'На сцені:',
+      scan: 'Скануй камерою телефона, щоб пропонувати ідеї та голосувати', scanBig: 'Наведи камеру телефона на QR-код: пропонуй ідеї для сцен і голосуй за команди. Працює на iPhone і Android.',
+      pick: 'Тема від залу:', onStage: 'На сцені:', sceneTitle: 'Нова сцена', who: 'Хто', where: 'Де', what: 'Що відбувається',
+      getTitle: 'Сподобалось? Грай сам', getText: 'Cloud Moods: сцена за один дотик, 500 тем із капелюха, ігри, розминки й режим шоу.',
+      appStore: 'Завантажити в App Store', googlePlay: 'Завантажити в Google Play',
       missing: 'Шоу не знайдено', missingHint: 'Можливо, воно вже закінчилося. Відскануй QR-код ще раз.',
     },
     en: {
-      live: 'Show', ideaTitle: 'Your scene idea', send: 'Send', placeholder: 'A place, a job, a situation…',
+      live: 'Live', ideaTitle: 'Your scene idea', send: 'Send', placeholder: 'A place, a job, a situation…',
       sent: 'Thanks! The host can see your idea.', limit: 'Too many ideas this minute. Wait a little.', failed: 'Could not send. Try again.',
       voteTitle: 'Vote for a team', voted: 'Vote counted. You can change it until voting closes.', voteClosed: 'Voting is already closed.',
       score: 'Score', gameOf: (n, t) => `Game ${n} of ${t}`, askPrefix: 'The host asks:', soon: 'The show starts soon', finale: 'Finale!',
-      scan: 'Scan to send ideas and vote', pick: 'Audience suggestion:', onStage: 'On stage:',
+      scan: 'Scan with your phone camera to send ideas and vote', scanBig: 'Point your phone camera at the QR code to send scene ideas and vote for teams. Works on iPhone and Android.',
+      pick: 'Audience suggestion:', onStage: 'On stage:', sceneTitle: 'New scene', who: 'Who', where: 'Where', what: 'What happens',
+      getTitle: 'Liked it? Play it yourself', getText: 'Cloud Moods: a scene in one tap, 500 hat prompts, games, warm-ups and show mode.',
+      appStore: 'Download on the App Store', googlePlay: 'Get it on Google Play',
       missing: 'Show not found', missingHint: 'It may have ended already. Scan the QR code again.',
     },
   };
@@ -155,6 +227,17 @@
   const $ = id => document.getElementById(id);
   let lang = (navigator.language || '').toLowerCase().startsWith('uk') ? 'uk' : 'en';
   const t = () => TEXT[lang];
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Show the store for this phone first; a computer gets both.
+  (() => {
+    const ua = navigator.userAgent || '';
+    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const android = /Android/.test(ua);
+    if (ios) $('get-android').hidden = true;
+    if (android) $('get-ios').hidden = true;
+    if (!ios && !android) $('get-android').classList.add('alt');
+  })();
 
   // A random id per browser stands in for an account: one vote per round, rate limits for ideas.
   const clientId = (() => {
@@ -186,6 +269,15 @@
 
   function show(id) { ['audience', 'screen', 'missing'].forEach(name => { $(name).hidden = name !== id; }); }
 
+  // Replays the entrance animation when the content changes.
+  function reveal(el, key) {
+    if (el.dataset.key === key) return;
+    el.dataset.key = key;
+    el.classList.remove('rise');
+    void el.offsetWidth;
+    el.classList.add('rise');
+  }
+
   if (!/^[a-f0-9]{10}$/.test(code)) { applyStaticText(); show('missing'); return; }
 
   // ---- state shared by the host ----
@@ -202,6 +294,8 @@
       : null;
   }
 
+  const str = value => (typeof value === 'string' ? value : '');
+  const sceneOf = state => (state.phase === 'scene' && state.scene && typeof state.scene === 'object' ? state.scene : null);
   const isLive = () => !!(view && view.state && view.state.phase === 'live' && view.state.game);
   const teamName = (state, i) => (Array.isArray(state.teams) && state.teams[i]) || (lang === 'uk' ? ['Червоні', 'Сині'][i] : ['Red', 'Blue'][i]);
   const scoreOf = (state, i) => (Array.isArray(state.scores) && Number.isFinite(state.scores[i]) ? state.scores[i] : 0);
@@ -213,19 +307,28 @@
     return { text: `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`, done: s === 0 };
   }
 
+  function fillScene(prefix, scene) {
+    ['who', 'where', 'what'].forEach(key => { $(`${prefix}-${key}`).textContent = str(scene[key]); });
+  }
+
   // ---- audience ----
   function renderAudience() {
     applyStaticText();
     const state = view.state || {};
+    const scene = sceneOf(state);
     const game = isLive() ? state.game : null;
+    $('a-scene').hidden = !scene;
+    $('a-game-card').hidden = !!scene;
+    $('a-score-card').hidden = !!scene;
+    if (scene) { fillScene('a', scene); reveal($('a-scene'), JSON.stringify(scene)); }
     $('a-count').textContent = game ? t().gameOf(game.n, game.total) : '';
-    $('a-title').textContent = state.phase === 'final' ? t().finale : game ? `${game.icon || ''} ${game.title}`.trim() : t().soon;
+    $('a-title').textContent = state.phase === 'final' ? t().finale : game ? `${str(game.icon)} ${str(game.title)}`.trim() : t().soon;
     const ask = $('a-ask');
     ask.textContent = '';
     if (game && game.ask) {
       ask.append(`${t().askPrefix} `);
       const b = document.createElement('b');
-      b.textContent = game.ask;
+      b.textContent = str(game.ask);
       ask.append(b);
     }
     $('a-vote').hidden = !view.vote_open;
@@ -267,33 +370,84 @@
     const qr = qrcode(0, 'M');
     qr.addData(`${location.origin}${location.pathname}?c=${code}`);
     qr.make();
-    $('s-qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    const svg = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    $('s-qr').innerHTML = svg;
+    $('s-qr-big').innerHTML = svg;
   }
 
+  // A short burst of confetti when a team scores.
+  function confetti() {
+    if (reducedMotion) return;
+    const canvas = $('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = innerWidth * devicePixelRatio;
+    canvas.height = innerHeight * devicePixelRatio;
+    canvas.hidden = false;
+    const colors = ['#FFC85C', '#FF8FB3', '#6FE3D0', '#FFF7EA'];
+    const pieces = Array.from({ length: 160 }, () => ({
+      x: canvas.width * (0.2 + Math.random() * 0.6), y: canvas.height * 0.55,
+      vx: (Math.random() - 0.5) * 22 * devicePixelRatio, vy: -(12 + Math.random() * 18) * devicePixelRatio,
+      size: (6 + Math.random() * 8) * devicePixelRatio, spin: Math.random() * 6, color: colors[Math.floor(Math.random() * colors.length)],
+    }));
+    const start = performance.now();
+    const frame = now => {
+      const elapsed = now - start;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (elapsed > CONFETTI_MS) { canvas.hidden = true; return; }
+      ctx.globalAlpha = Math.min(1, (CONFETTI_MS - elapsed) / 600);
+      pieces.forEach(p => {
+        p.vy += 0.6 * devicePixelRatio; p.x += p.vx; p.y += p.vy; p.vx *= 0.99; p.spin += 0.2;
+        ctx.fillStyle = p.color;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin); ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); ctx.restore();
+      });
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  let lastScores = null;
   function renderScreen() {
     applyStaticText();
     const state = view.state || {};
+    const scene = sceneOf(state);
     const live = isLive();
-    const game = state.game;
+    const welcoming = !live && !scene;
+    $('screen').classList.toggle('welcoming', welcoming);
+    $('s-welcome').hidden = !welcoming;
     $('s-main').hidden = !live;
-    $('s-message').hidden = live;
-    $('s-count').textContent = live ? t().gameOf(game.n, game.total).toUpperCase() : '';
-    $('s-message-title').textContent = state.phase === 'final' ? t().finale : t().soon;
+    $('s-scene').hidden = !scene;
+    $('s-board').hidden = !!scene;
+    $('s-count').textContent = live ? t().gameOf(state.game.n, state.game.total) : scene ? t().sceneTitle : 'Cloud Moods';
+    $('s-welcome-title').textContent = state.phase === 'final' ? t().finale : t().soon;
+    if (scene) {
+      fillScene('s', scene);
+      reveal($('s-scene'), JSON.stringify(scene));
+    }
     if (live) {
-      $('s-title').textContent = `${game.icon || ''} ${game.title}`.trim();
-      $('s-ask').textContent = game.ask || '';
+      const game = state.game;
+      $('s-title').textContent = `${str(game.icon)} ${str(game.title)}`.trim();
+      reveal($('s-title'), $('s-title').textContent);
+      $('s-ask').textContent = str(game.ask);
       $('s-pick').hidden = !state.pick;
-      $('s-pick').textContent = state.pick ? `${t().pick} ${state.pick}` : '';
+      $('s-pick').textContent = state.pick ? `${t().pick} ${str(state.pick)}` : '';
+      if (state.pick) reveal($('s-pick'), str(state.pick));
       const names = Array.isArray(state.onStage) ? state.onStage.flat().filter(n => typeof n === 'string') : [];
       $('s-stage').hidden = names.length === 0;
       $('s-stage').textContent = names.length ? `${t().onStage} ${names.join(' · ')}` : '';
     }
-    [0, 1].forEach(i => { $(`s-t${i}`).textContent = teamName(state, i); $(`s-s${i}`).textContent = scoreOf(state, i); });
+    const scores = [scoreOf(state, 0), scoreOf(state, 1)];
+    [0, 1].forEach(i => {
+      $(`s-t${i}`).textContent = teamName(state, i);
+      const el = $(`s-s${i}`);
+      el.textContent = scores[i];
+      if (lastScores && scores[i] > lastScores[i]) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); confetti(); }
+    });
+    lastScores = scores;
     const votes = Array.isArray(view.votes) ? view.votes : [0, 0];
     const total = votes[0] + votes[1];
     $('s-vote').hidden = !view.vote_open;
-    $('s-v0').textContent = votes[0];
-    $('s-v1').textContent = votes[1];
+    $('s-v0').textContent = `${teamName(state, 0)} · ${votes[0]}`;
+    $('s-v1').textContent = `${votes[1]} · ${teamName(state, 1)}`;
     $('s-b0').style.width = total ? `${(votes[0] / total) * 100}%` : '50%';
     $('s-b1').style.width = total ? `${(votes[1] / total) * 100}%` : '50%';
     tickTimer();
