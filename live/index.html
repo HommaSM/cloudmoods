@@ -71,7 +71,7 @@
 </head>
 <body>
 <main id="audience" class="audience" hidden>
-  <div class="brand">Cloud Moods ¬Ј <span data-t="live"></span></div>
+  <div class="brand">Cloud Moods · <span data-t="live"></span></div>
   <section class="card">
     <p class="label" id="a-count"></p>
     <h1 class="game" id="a-title"></h1>
@@ -100,7 +100,7 @@
 </main>
 
 <main id="screen" class="screen" hidden>
-  <div class="head"><div class="brand">Cloud Moods ¬Ј <span data-t="live"></span></div><div class="count" id="s-count"></div></div>
+  <div class="head"><div class="brand">Cloud Moods · <span data-t="live"></span></div><div class="count" id="s-count"></div></div>
   <div class="main" id="s-main">
     <h1 class="game" id="s-title"></h1>
     <p class="ask" id="s-ask"></p>
@@ -132,15 +132,15 @@
 
   const TEXT = {
     uk: {
-      live: '–®–Њ—Г', ideaTitle: '–Ґ–≤–Њ—П —Ц–і–µ—П –і–ї—П —Б—Ж–µ–љ–Є', send: '–Э–∞–і—Ц—Б–ї–∞—В–Є', placeholder: '–Ь—Ц—Б—Ж–µ, –њ—А–Њ—Д–µ—Б—Ц—П, —Б–Є—В—Г–∞—Ж—Ц—ПвА¶',
-      sent: '–Ф—П–Ї—Г—Ф–Љ–Њ! –Т–µ–і—Г—З–Є–є –±–∞—З–Є—В—М —В–≤–Њ—О —Ц–і–µ—О.', limit: '–Ч–∞–±–∞–≥–∞—В–Њ —Ц–і–µ–є –Ј–∞ —Е–≤–Є–ї–Є–љ—Г. –Ч–∞—З–µ–Ї–∞–є —В—А–Њ—Е–Є.', failed: '–Э–µ –≤–Є–є—И–ї–Њ –љ–∞–і—Ц—Б–ї–∞—В–Є. –°–њ—А–Њ–±—Г–є —Й–µ —А–∞–Ј.',
-      voteTitle: '–У–Њ–ї–Њ—Б—Г–є –Ј–∞ –Ї–Њ–Љ–∞–љ–і—Г', voted: '–У–Њ–ї–Њ—Б –≤—А–∞—Е–Њ–≤–∞–љ–Њ. –Ь–Њ–ґ–љ–∞ –Ј–Љ—Ц–љ–Є—В–Є –і–Њ –Ї—Ц–љ—Ж—П –≥–Њ–ї–Њ—Б—Г–≤–∞–љ–љ—П.', voteClosed: '–У–Њ–ї–Њ—Б—Г–≤–∞–љ–љ—П –≤–ґ–µ –Ј–∞–Ї—А–Є—В–µ.',
-      score: '–†–∞—Е—Г–љ–Њ–Ї', gameOf: (n, t) => `–У—А–∞ ${n} –Ј ${t}`, askPrefix: '–Т–µ–і—Г—З–Є–є –њ–Є—В–∞—Ф:', soon: '–®–Њ—Г —Б–Ї–Њ—А–Њ –њ–Њ—З–љ–µ—В—М—Б—П', finale: '–§—Ц–љ–∞–ї!',
-      scan: '–°–Ї–∞–љ—Г–є, —Й–Њ–± –њ—А–Њ–њ–Њ–љ—Г–≤–∞—В–Є —Ц–і–µ—Ч —В–∞ –≥–Њ–ї–Њ—Б—Г–≤–∞—В–Є', pick: '–Ґ–µ–Љ–∞ –≤—Ц–і –Ј–∞–ї—Г:', onStage: '–Э–∞ —Б—Ж–µ–љ—Ц:',
-      missing: '–®–Њ—Г –љ–µ –Ј–љ–∞–є–і–µ–љ–Њ', missingHint: '–Ь–Њ–ґ–ї–Є–≤–Њ, –≤–Њ–љ–Њ –≤–ґ–µ –Ј–∞–Ї—Ц–љ—З–Є–ї–Њ—Б—П. –Т—Ц–і—Б–Ї–∞–љ—Г–є QR-–Ї–Њ–і —Й–µ —А–∞–Ј.',
+      live: 'Шоу', ideaTitle: 'Твоя ідея для сцени', send: 'Надіслати', placeholder: 'Місце, професія, ситуація…',
+      sent: 'Дякуємо! Ведучий бачить твою ідею.', limit: 'Забагато ідей за хвилину. Зачекай трохи.', failed: 'Не вийшло надіслати. Спробуй ще раз.',
+      voteTitle: 'Голосуй за команду', voted: 'Голос враховано. Можна змінити до кінця голосування.', voteClosed: 'Голосування вже закрите.',
+      score: 'Рахунок', gameOf: (n, t) => `Гра ${n} з ${t}`, askPrefix: 'Ведучий питає:', soon: 'Шоу скоро почнеться', finale: 'Фінал!',
+      scan: 'Скануй, щоб пропонувати ідеї та голосувати', pick: 'Тема від залу:', onStage: 'На сцені:',
+      missing: 'Шоу не знайдено', missingHint: 'Можливо, воно вже закінчилося. Відскануй QR-код ще раз.',
     },
     en: {
-      live: 'Show', ideaTitle: 'Your scene idea', send: 'Send', placeholder: 'A place, a job, a situationвА¶',
+      live: 'Show', ideaTitle: 'Your scene idea', send: 'Send', placeholder: 'A place, a job, a situation…',
       sent: 'Thanks! The host can see your idea.', limit: 'Too many ideas this minute. Wait a little.', failed: 'Could not send. Try again.',
       voteTitle: 'Vote for a team', voted: 'Vote counted. You can change it until voting closes.', voteClosed: 'Voting is already closed.',
       score: 'Score', gameOf: (n, t) => `Game ${n} of ${t}`, askPrefix: 'The host asks:', soon: 'The show starts soon', finale: 'Finale!',
@@ -203,7 +203,7 @@
   }
 
   const isLive = () => !!(view && view.state && view.state.phase === 'live' && view.state.game);
-  const teamName = (state, i) => (Array.isArray(state.teams) && state.teams[i]) || (lang === 'uk' ? ['–І–µ—А–≤–Њ–љ—Ц', '–°–Є–љ—Ц'][i] : ['Red', 'Blue'][i]);
+  const teamName = (state, i) => (Array.isArray(state.teams) && state.teams[i]) || (lang === 'uk' ? ['Червоні', 'Сині'][i] : ['Red', 'Blue'][i]);
   const scoreOf = (state, i) => (Array.isArray(state.scores) && Number.isFinite(state.scores[i]) ? state.scores[i] : 0);
 
   function clock() {
@@ -286,7 +286,7 @@
       $('s-pick').textContent = state.pick ? `${t().pick} ${state.pick}` : '';
       const names = Array.isArray(state.onStage) ? state.onStage.flat().filter(n => typeof n === 'string') : [];
       $('s-stage').hidden = names.length === 0;
-      $('s-stage').textContent = names.length ? `${t().onStage} ${names.join(' ¬Ј ')}` : '';
+      $('s-stage').textContent = names.length ? `${t().onStage} ${names.join(' · ')}` : '';
     }
     [0, 1].forEach(i => { $(`s-t${i}`).textContent = teamName(state, i); $(`s-s${i}`).textContent = scoreOf(state, i); });
     const votes = Array.isArray(view.votes) ? view.votes : [0, 0];
