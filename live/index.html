@@ -12,6 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<!-- Telegram Mini App bridge: a no-op in a normal browser. -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
     --bg: #0E0B1A; --surface: rgba(255,255,255,.05); --surface-2: rgba(255,255,255,.08); --border: rgba(255,255,255,.12);
@@ -48,6 +50,7 @@
   .game { font-family: var(--display); font-size: 24px; font-weight: 800; margin: 0; line-height: 1.2; }
   .ask { font-size: 17px; line-height: 1.45; margin: 10px 0 0; }
   .ask b { font-weight: 800; color: var(--gold); }
+  .rule { font-size: 15px; line-height: 1.45; color: var(--muted); margin: 8px 0 0; }
   .a-scene { display: flex; flex-direction: column; gap: 14px; }
   .a-scene .v { font-size: 20px; }
   form { display: flex; gap: 8px; margin-top: 12px; }
@@ -79,6 +82,7 @@
   .screen .main { display: flex; flex-direction: column; justify-content: center; gap: 3vh; min-width: 0; }
   .screen .game { font-size: 8vh; }
   .screen .ask { font-size: 3.6vh; color: var(--muted); margin: 0; }
+  .screen .rule { font-size: 3vh; margin: 0; }
   .screen .pick { font-family: var(--display); font-size: 4.6vh; font-weight: 600; color: var(--gold); margin: 0; }
   .screen .stage { font-size: 3vh; color: var(--muted); margin: 0; }
   .s-scene { display: flex; flex-direction: column; justify-content: center; gap: 4.5vh; min-width: 0; }
@@ -119,6 +123,7 @@
     <p class="label" id="a-count"></p>
     <h1 class="game" id="a-title"></h1>
     <p class="ask" id="a-ask"></p>
+    <p class="rule" id="a-rule" hidden></p>
   </section>
   <section class="card a-scene" id="a-scene" hidden>
     <div class="line who"><p class="k" data-t="who"></p><p class="v" id="a-who"></p></div>
@@ -160,6 +165,7 @@
   <div class="main" id="s-main" hidden>
     <h1 class="game rise" id="s-title"></h1>
     <p class="ask" id="s-ask"></p>
+    <p class="rule" id="s-rule" hidden></p>
     <p class="pick rise" id="s-pick" hidden></p>
     <p class="stage" id="s-stage" hidden></p>
   </div>
@@ -222,10 +228,19 @@
   };
 
   const params = new URLSearchParams(location.search);
-  const code = params.get('c') || '';
+  // Inside Telegram (t.me/<bot>/<app>?startapp=CODE) the room code arrives as start_param.
+  const tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData ? window.Telegram.WebApp : null;
+  const tgStart = tg && tg.initDataUnsafe ? tg.initDataUnsafe.start_param || '' : '';
+  const code = params.get('c') || tgStart;
   const isScreen = params.get('screen') === '1';
   const $ = id => document.getElementById(id);
-  let lang = (navigator.language || '').toLowerCase().startsWith('uk') ? 'uk' : 'en';
+  const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.language_code || '' : '';
+  let lang = (tgLang || navigator.language || '').toLowerCase().startsWith('uk') ? 'uk' : 'en';
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    try { tg.setHeaderColor('#0E0B1A'); tg.setBackgroundColor('#0E0B1A'); } catch { /* older Telegram clients */ }
+  }
   const t = () => TEXT[lang];
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -331,6 +346,8 @@
       b.textContent = str(game.ask);
       ask.append(b);
     }
+    $('a-rule').hidden = !(game && game.rule);
+    $('a-rule').textContent = game && game.rule ? str(game.rule) : '';
     $('a-vote').hidden = !view.vote_open;
     document.querySelectorAll('.team-btn').forEach(btn => {
       const i = Number(btn.dataset.team);
@@ -428,6 +445,8 @@
       $('s-title').textContent = `${str(game.icon)} ${str(game.title)}`.trim();
       reveal($('s-title'), $('s-title').textContent);
       $('s-ask').textContent = str(game.ask);
+      $('s-rule').hidden = !game.rule;
+      $('s-rule').textContent = game.rule ? str(game.rule) : '';
       $('s-pick').hidden = !state.pick;
       $('s-pick').textContent = state.pick ? `${t().pick} ${str(state.pick)}` : '';
       if (state.pick) reveal($('s-pick'), str(state.pick));
