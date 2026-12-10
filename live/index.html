@@ -77,6 +77,18 @@
   .get p { margin: 0 0 14px; color: var(--muted); line-height: 1.45; }
   .stores { display: flex; flex-direction: column; gap: 10px; }
   .store { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; border-radius: 999px; background: var(--gold); color: var(--on-gold); font-weight: 800; font-size: 16px; text-decoration: none; }
+  .home .hero h1 { font-family: var(--display); font-size: 26px; line-height: 1.2; margin: 0 0 8px; }
+  .home .hero p, .home .steps li, .home .empty { font-size: 16px; line-height: 1.5; margin: 0; color: var(--muted); }
+  .home .steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+  .event { display: grid; gap: 4px; padding: 14px 0; border-top: 1px solid var(--border); }
+  .event:first-of-type { border-top: 0; padding-top: 4px; }
+  .event .when { color: var(--gold); font-weight: 800; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+  .event .what { font-family: var(--display); font-size: 19px; line-height: 1.25; }
+  .event .where { color: var(--muted); font-size: 15px; }
+  .event .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .event .acts a { flex: 1 1 140px; height: 44px; font-size: 14px; }
+  .home .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .home .links a { flex: 1 1 140px; }
   .store.alt { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
 
   /* Projector */
@@ -196,9 +208,32 @@
 </main>
 <canvas id="confetti" hidden></canvas>
 
-<main id="missing" class="audience" hidden>
+<!-- Opened without a show code (bot menu, a shared link) or for a show that has ended: the bot's home. -->
+<main id="missing" class="audience home" hidden>
   <div class="top"><span class="brand">Cloud Moods</span></div>
-  <section class="card"><h1 class="game" data-t="missing"></h1><p class="ask muted" data-t="missingHint"></p></section>
+  <section class="card" id="h-missing" hidden><h1 class="game" data-t="missing"></h1><p class="ask muted" data-t="missingHint"></p></section>
+  <section class="card hero"><h1 data-t="homeTitle"></h1><p data-t="homeText"></p></section>
+  <section class="card" id="h-shows">
+    <p class="label" data-t="showsTitle"></p>
+    <div id="h-list"></div>
+    <p class="empty" id="h-empty" data-t="showsEmpty" hidden></p>
+  </section>
+  <section class="card">
+    <p class="label" data-t="howTitle"></p>
+    <ol class="steps"><li data-t="how1"></li><li data-t="how2"></li><li data-t="how3"></li></ol>
+  </section>
+  <section class="card get">
+    <h2 data-t="getTitle"></h2>
+    <p data-t="getText"></p>
+    <div class="stores">
+      <a class="store" href="https://apps.apple.com/app/id6832790202" target="_blank" rel="noopener" data-t="appStore"></a>
+      <a class="store" href="https://play.google.com/store/apps/details?id=com.hommas.cloudmoods" target="_blank" rel="noopener" data-t="googlePlay"></a>
+    </div>
+  </section>
+  <section class="card" id="h-follow" hidden>
+    <p class="label" data-t="followTitle"></p>
+    <div class="links" id="h-links"></div>
+  </section>
 </main>
 
 <script>
@@ -223,6 +258,11 @@
       getTitle: 'Сподобалось? Грай сам', getText: 'Cloud Moods: сцена за один дотик, 500 тем із капелюха, ігри, розминки й режим шоу.',
       appStore: 'Завантажити в App Store', googlePlay: 'Завантажити в Google Play',
       missing: 'Шоу не знайдено', missingHint: 'Можливо, воно вже закінчилося. Відскануй QR-код ще раз.',
+      homeTitle: 'Cloud Moods Live', homeText: 'Пульт глядача на імпро-шоу: пропонуй ідеї для сцен і голосуй за команди просто з телефона.',
+      showsTitle: 'Найближчі шоу', showsEmpty: 'Нових анонсів поки немає. Підпишись, щоб не пропустити.',
+      tickets: 'Квитки', calendar: 'У календар',
+      howTitle: 'Як це працює', how1: 'На шоу ведучий показує QR-код.', how2: 'Скануєш його камерою — відкривається пульт.', how3: 'Пропонуєш локації, персонажів і ситуації та голосуєш за команди.',
+      followTitle: 'Слідкуй за нами',
     },
     en: {
       live: 'Live', ideaTitle: 'Suggest ideas for the show', send: 'Send', placeholder: 'A place, a job, a situation…',
@@ -236,6 +276,11 @@
       getTitle: 'Liked it? Play it yourself', getText: 'Cloud Moods: a scene in one tap, 500 hat prompts, games, warm-ups and show mode.',
       appStore: 'Download on the App Store', googlePlay: 'Get it on Google Play',
       missing: 'Show not found', missingHint: 'It may have ended already. Scan the QR code again.',
+      homeTitle: 'Cloud Moods Live', homeText: 'An audience remote for improv shows: suggest scene ideas and vote for teams right from your phone.',
+      showsTitle: 'Upcoming shows', showsEmpty: 'No new announcements yet. Follow us so you do not miss one.',
+      tickets: 'Tickets', calendar: 'Add to calendar',
+      howTitle: 'How it works', how1: 'At the show the host puts up a QR code.', how2: 'Scan it with your camera and the remote opens.', how3: 'Suggest places, characters and situations, and vote for teams.',
+      followTitle: 'Follow us',
     },
   };
 
@@ -317,7 +362,55 @@
     el.classList.add('rise');
   }
 
-  if (!/^[a-f0-9]{10}$/.test(code)) { applyStaticText(); show('missing'); return; }
+  // ---- home: announcements from shows.json next to this page (edited on the site, no app release needed) ----
+  const isHttps = value => typeof value === 'string' && /^https:\/\//.test(value);
+  // `str` is declared further down; this block runs before it, so it keeps its own helper.
+  const plain = value => (typeof value === 'string' ? value : '');
+  const pick = value => (value && typeof value === 'object' ? plain(value[lang] || value.uk || value.en) : plain(value));
+  const gcalStamp = date => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const SHOW_HOURS = 2;
+  function link(href, text, alt) {
+    const a = document.createElement('a');
+    a.className = alt ? 'store alt' : 'store';
+    a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text;
+    return a;
+  }
+  function renderEvent(item) {
+    const start = new Date(item.date);
+    const el = document.createElement('div');
+    el.className = 'event';
+    const line = (cls, text) => { const p = document.createElement('div'); p.className = cls; p.textContent = text; el.append(p); };
+    line('when', start.toLocaleString(lang === 'uk' ? 'uk-UA' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }));
+    line('what', pick(item.title));
+    const where = [pick(item.place), pick(item.city)].filter(Boolean).join(', ');
+    if (where) line('where', where);
+    const acts = document.createElement('div');
+    acts.className = 'acts';
+    if (isHttps(item.url)) acts.append(link(item.url, t().tickets, false));
+    const end = new Date(start.getTime() + SHOW_HOURS * 3600 * 1000);
+    const cal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(pick(item.title))}&dates=${gcalStamp(start)}/${gcalStamp(end)}&location=${encodeURIComponent(where)}`;
+    acts.append(link(cal, t().calendar, true));
+    el.append(acts);
+    return el;
+  }
+  async function showHome(missing) {
+    applyStaticText();
+    $('h-missing').hidden = !missing;
+    show('missing');
+    let data = null;
+    try { data = await (await fetch(`shows.json?t=${Date.now()}`, { cache: 'no-store' })).json(); } catch { data = null; }
+    const now = Date.now();
+    const shows = (data && Array.isArray(data.shows) ? data.shows : [])
+      .filter(item => item && !Number.isNaN(Date.parse(item.date)) && Date.parse(item.date) > now - SHOW_HOURS * 3600 * 1000)
+      .sort((x, y) => Date.parse(x.date) - Date.parse(y.date));
+    $('h-list').replaceChildren(...shows.map(renderEvent));
+    $('h-empty').hidden = shows.length > 0;
+    const links = data && data.links && typeof data.links === 'object' ? Object.entries(data.links).filter(([, href]) => isHttps(href)) : [];
+    $('h-links').replaceChildren(...links.map(([name, href]) => link(href, name, true)));
+    $('h-follow').hidden = links.length === 0;
+  }
+
+  if (!/^[a-f0-9]{10}$/.test(code)) { showHome(false); return; }
 
   // ---- state shared by the host ----
   let view = null;
@@ -529,7 +622,7 @@
   async function poll() {
     try {
       const data = await rpc('impro_show_view', { p_code: code, p_client: clientId });
-      if (!data) { applyStaticText(); show('missing'); return; }
+      if (!data) { try { localStorage.removeItem(LAST_SHOW_KEY); } catch { /* no storage */ } showHome(true); return; }
       misses = 0;
       readView(data);
       if (isScreen) { show('screen'); renderScreen(); } else { show('audience'); renderAudience(); }
