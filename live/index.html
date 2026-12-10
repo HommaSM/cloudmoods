@@ -58,6 +58,11 @@
   input[type=text]:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
   .send { height: 52px; padding: 0 18px; border-radius: 999px; background: var(--gold); color: var(--on-gold); font-weight: 800; font-size: 16px; }
   .send:disabled { opacity: .5; cursor: default; }
+  .ideas-card { border-color: rgba(255,200,92,.45); }
+  #a-form { flex-direction: column; gap: 10px; }
+  .field { display: grid; gap: 6px; }
+  .field[hidden] { display: none; }
+  .field-label { font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--gold); }
   .status { min-height: 20px; font-size: 14px; margin: 8px 0 0; }
   .status.ok { color: var(--mint); } .status.err { color: var(--red); }
   .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -119,11 +124,22 @@
 <body>
 <main id="audience" class="audience" hidden>
   <div class="top"><span class="onair" data-t="live"></span><span class="brand">Cloud Moods</span></div>
-  <section class="card" id="a-game-card">
+  <section class="card" id="a-game-card" hidden>
     <p class="label" id="a-count"></p>
     <h1 class="game" id="a-title"></h1>
     <p class="ask" id="a-ask"></p>
     <p class="rule" id="a-rule" hidden></p>
+  </section>
+  <section class="card ideas-card" id="a-ideas">
+    <p class="label" data-t="ideaTitle"></p>
+    <form id="a-form" autocomplete="off">
+      <label class="field" data-kind="where"><span class="field-label" data-t="kWhere"></span><input type="text" maxlength="80" data-kind="where"></label>
+      <label class="field" data-kind="who"><span class="field-label" data-t="kWho"></span><input type="text" maxlength="80" data-kind="who"></label>
+      <label class="field" data-kind="what"><span class="field-label" data-t="kWhat"></span><input type="text" maxlength="80" data-kind="what"></label>
+      <label class="field" data-kind="custom" hidden><span class="field-label" id="a-custom-label"></span><input type="text" maxlength="80" data-kind="custom"></label>
+      <button class="send" id="a-send" type="submit" data-t="send"></button>
+    </form>
+    <p class="status" id="a-status" role="status"></p>
   </section>
   <section class="card a-scene" id="a-scene" hidden>
     <div class="line who"><p class="k" data-t="who"></p><p class="v" id="a-who"></p></div>
@@ -137,14 +153,6 @@
       <button class="team-btn" type="button" data-team="1"></button>
     </div>
     <p class="status" id="a-vote-status" role="status"></p>
-  </section>
-  <section class="card">
-    <p class="label" data-t="ideaTitle"></p>
-    <form id="a-form" autocomplete="off">
-      <input id="a-input" type="text" maxlength="80" required>
-      <button class="send" id="a-send" type="submit" data-t="send"></button>
-    </form>
-    <p class="status" id="a-status" role="status"></p>
   </section>
   <section class="card" id="a-score-card">
     <p class="label center" data-t="score"></p>
@@ -204,22 +212,26 @@
 
   const TEXT = {
     uk: {
-      live: 'Наживо', ideaTitle: 'Твоя ідея для сцени', send: 'Надіслати', placeholder: 'Місце, професія, ситуація…',
-      sent: 'Дякуємо! Ведучий бачить твою ідею.', limit: 'Забагато ідей за хвилину. Зачекай трохи.', failed: 'Не вийшло надіслати. Спробуй ще раз.',
+      live: 'Наживо', ideaTitle: 'Запропонуй ідеї для шоу', send: 'Надіслати', placeholder: 'Місце, професія, ситуація…',
+      sent: 'Дякуємо! Ведучий бачить твою ідею. Можна ще.', limit: 'Забагато ідей за хвилину. Зачекай трохи.', failed: 'Не вийшло надіслати. Спробуй ще раз.',
       voteTitle: 'Голосуй за команду', voted: 'Голос враховано. Можна змінити до кінця голосування.', voteClosed: 'Голосування вже закрите.',
       score: 'Рахунок', gameOf: (n, t) => `Гра ${n} з ${t}`, askPrefix: 'Ведучий питає:', soon: 'Шоу скоро почнеться', finale: 'Фінал!',
       scan: 'Скануй камерою телефона, щоб пропонувати ідеї та голосувати', scanBig: 'Наведи камеру телефона на QR-код: пропонуй ідеї для сцен і голосуй за команди. Працює на iPhone і Android.',
+      customPh: 'Ваш варіант', kWhere: 'Локація', kWho: 'Персонаж', kWhat: 'Ситуація',
+      askPh: { where: 'Наприклад: підводний човен', who: 'Наприклад: сонний пожежник', what: 'Наприклад: загубили ключі від Місяця' },
       pick: 'Тема від залу:', onStage: 'На сцені:', sceneTitle: 'Нова сцена', who: 'Хто', where: 'Де', what: 'Що відбувається',
       getTitle: 'Сподобалось? Грай сам', getText: 'Cloud Moods: сцена за один дотик, 500 тем із капелюха, ігри, розминки й режим шоу.',
       appStore: 'Завантажити в App Store', googlePlay: 'Завантажити в Google Play',
       missing: 'Шоу не знайдено', missingHint: 'Можливо, воно вже закінчилося. Відскануй QR-код ще раз.',
     },
     en: {
-      live: 'Live', ideaTitle: 'Your scene idea', send: 'Send', placeholder: 'A place, a job, a situation…',
-      sent: 'Thanks! The host can see your idea.', limit: 'Too many ideas this minute. Wait a little.', failed: 'Could not send. Try again.',
+      live: 'Live', ideaTitle: 'Suggest ideas for the show', send: 'Send', placeholder: 'A place, a job, a situation…',
+      sent: 'Thanks! The host can see your idea. Send more.', limit: 'Too many ideas this minute. Wait a little.', failed: 'Could not send. Try again.',
       voteTitle: 'Vote for a team', voted: 'Vote counted. You can change it until voting closes.', voteClosed: 'Voting is already closed.',
       score: 'Score', gameOf: (n, t) => `Game ${n} of ${t}`, askPrefix: 'The host asks:', soon: 'The show starts soon', finale: 'Finale!',
       scan: 'Scan with your phone camera to send ideas and vote', scanBig: 'Point your phone camera at the QR code to send scene ideas and vote for teams. Works on iPhone and Android.',
+      customPh: 'Your idea', kWhere: 'Location', kWho: 'Character', kWhat: 'Situation',
+      askPh: { where: 'For example: a submarine', who: 'For example: a sleepy firefighter', what: 'For example: lost the keys to the Moon' },
       pick: 'Audience suggestion:', onStage: 'On stage:', sceneTitle: 'New scene', who: 'Who', where: 'Where', what: 'What happens',
       getTitle: 'Liked it? Play it yourself', getText: 'Cloud Moods: a scene in one tap, 500 hat prompts, games, warm-ups and show mode.',
       appStore: 'Download on the App Store', googlePlay: 'Get it on Google Play',
@@ -231,11 +243,24 @@
   // Inside Telegram (t.me/<bot>/<app>?startapp=CODE) the room code arrives as start_param.
   const tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData ? window.Telegram.WebApp : null;
   const tgStart = tg && tg.initDataUnsafe ? tg.initDataUnsafe.start_param || '' : '';
-  const code = params.get('c') || tgStart;
+  // Reopening the Mini App from the bot menu brings no start_param: return to the show joined last (within 12 h).
+  const LAST_SHOW_KEY = 'cloudmoods.live.lastShow';
+  const LAST_SHOW_MS = 12 * 60 * 60 * 1000;
+  const lastShow = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LAST_SHOW_KEY) || 'null');
+      return saved && typeof saved.code === 'string' && Date.now() - saved.at < LAST_SHOW_MS ? saved.code : '';
+    } catch { return ''; }
+  };
+  const code = params.get('c') || tgStart || lastShow();
+  if (/^[a-f0-9]{10}$/.test(code)) { try { localStorage.setItem(LAST_SHOW_KEY, JSON.stringify({ code, at: Date.now() })); } catch { /* private mode: no memory */ } }
   const isScreen = params.get('screen') === '1';
   const $ = id => document.getElementById(id);
   const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.language_code || '' : '';
   let lang = (tgLang || navigator.language || '').toLowerCase().startsWith('uk') ? 'uk' : 'en';
+  // Shown to the host next to the idea. Read from Telegram, not verified by the server.
+  const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+  const author = tgUser ? (tgUser.username ? `@${tgUser.username}` : [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ')).slice(0, 40) || null : null;
   if (tg) {
     tg.ready();
     tg.expand();
@@ -279,7 +304,6 @@
   function applyStaticText() {
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t()[el.dataset.t]; });
-    $('a-input').placeholder = t().placeholder;
   }
 
   function show(id) { ['audience', 'screen', 'missing'].forEach(name => { $(name).hidden = name !== id; }); }
@@ -333,7 +357,8 @@
     const scene = sceneOf(state);
     const game = isLive() ? state.game : null;
     $('a-scene').hidden = !scene;
-    $('a-game-card').hidden = !!scene;
+    // The audience only suggests, follows the score and votes: the game card stays on the projector.
+    $('a-game-card').hidden = true;
     $('a-score-card').hidden = !!scene;
     if (scene) { fillScene('a', scene); reveal($('a-scene'), JSON.stringify(scene)); }
     $('a-count').textContent = game ? t().gameOf(game.n, game.total) : '';
@@ -349,6 +374,7 @@
     $('a-rule').hidden = !(game && game.rule);
     $('a-rule').textContent = game && game.rule ? str(game.rule) : '';
     $('a-vote').hidden = !view.vote_open;
+    renderIdeaFields(state);
     document.querySelectorAll('.team-btn').forEach(btn => {
       const i = Number(btn.dataset.team);
       btn.textContent = teamName(state, i);
@@ -357,17 +383,36 @@
     [0, 1].forEach(i => { $(`a-t${i}`).textContent = teamName(state, i); $(`a-s${i}`).textContent = scoreOf(state, i); });
   }
 
+  // The host chooses which ideas to ask for; pages of older apps send no list and get all three.
+  const IDEA_KINDS = ['where', 'who', 'what'];
+  const askedKinds = state => (Array.isArray(state.ideas) ? IDEA_KINDS.filter(kind => state.ideas.includes(kind)) : IDEA_KINDS);
+  // The host's own question ("A job") becomes a fourth field; its ideas go to the host without a kind.
+  const customAsk = state => (typeof state.custom === 'string' ? state.custom.trim().slice(0, 30) : '');
+  const isAsked = (state, kind) => (kind === 'custom' ? !!customAsk(state) : askedKinds(state).includes(kind));
+  function renderIdeaFields(state) {
+    $('a-ideas').hidden = askedKinds(state).length === 0 && !customAsk(state);
+    document.querySelectorAll('.field').forEach(field => { field.hidden = !isAsked(state, field.dataset.kind); });
+    $('a-custom-label').textContent = customAsk(state);
+    document.querySelectorAll('.field input').forEach(input => { input.placeholder = t().askPh[input.dataset.kind] || t().customPh; });
+  }
+
   function setStatus(el, message, kind) { el.textContent = message; el.className = `status ${kind || ''}`; }
 
+  // Each filled field goes to the host as its own idea, labelled with its kind.
   $('a-form').addEventListener('submit', async event => {
     event.preventDefault();
-    const input = $('a-input');
-    const body = input.value.trim();
-    if (!body) return;
+    const state = view.state || {};
+    const filled = [...document.querySelectorAll('.field input')].filter(input => isAsked(state, input.dataset.kind) && input.value.trim());
+    if (filled.length === 0) return;
     $('a-send').disabled = true;
+    let limited = false;
     try {
-      const ok = await rpc('impro_show_suggest', { p_code: code, p_client: clientId, p_body: body });
-      if (ok) { input.value = ''; setStatus($('a-status'), t().sent, 'ok'); } else setStatus($('a-status'), t().limit, 'err');
+      for (const input of filled) {
+        const ok = await rpc('impro_show_suggest', { p_code: code, p_client: clientId, p_body: input.value.trim(), p_kind: input.dataset.kind === 'custom' ? null : input.dataset.kind, p_author: author });
+        if (!ok) { limited = true; break; }
+        input.value = '';
+      }
+      setStatus($('a-status'), limited ? t().limit : t().sent, limited ? 'err' : 'ok');
     } catch { setStatus($('a-status'), t().failed, 'err'); }
     $('a-send').disabled = false;
   });
