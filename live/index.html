@@ -60,6 +60,8 @@
   .send:disabled { opacity: .5; cursor: default; }
   .ideas-card { border-color: rgba(255,200,92,.45); }
   #a-form { flex-direction: column; gap: 10px; }
+  .join-card { border-color: rgba(255,200,92,.45); }
+  #h-pin { text-align: center; font-size: 26px; font-weight: 800; letter-spacing: .4em; }
   .field { display: grid; gap: 6px; }
   .field[hidden] { display: none; }
   .field-label { font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--gold); }
@@ -213,6 +215,16 @@
   <div class="top"><span class="brand">Cloud Moods</span></div>
   <section class="card" id="h-missing" hidden><h1 class="game" data-t="missing"></h1><p class="ask muted" data-t="missingHint"></p></section>
   <section class="card hero"><h1 data-t="homeTitle"></h1><p data-t="homeText"></p></section>
+  <section class="card join-card">
+    <p class="label" data-t="joinTitle"></p>
+    <p class="empty" data-t="joinText"></p>
+    <form id="h-join" autocomplete="off">
+      <input type="text" id="h-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" aria-labelledby="h-join-label">
+      <button class="send" id="h-join-send" type="submit" data-t="joinButton"></button>
+    </form>
+    <span id="h-join-label" hidden data-t="joinTitle"></span>
+    <p class="status" id="h-join-status" role="status"></p>
+  </section>
   <section class="card" id="h-shows">
     <p class="label" data-t="showsTitle"></p>
     <div id="h-list"></div>
@@ -261,8 +273,10 @@
       homeTitle: 'Cloud Moods Live', homeText: 'Пульт глядача на імпро-шоу: пропонуй ідеї для сцен і голосуй за команди просто з телефона.',
       showsTitle: 'Найближчі шоу', showsEmpty: 'Нових анонсів поки немає. Підпишись, щоб не пропустити.',
       tickets: 'Квитки', calendar: 'У календар',
-      howTitle: 'Як це працює', how1: 'На шоу ведучий показує QR-код.', how2: 'Скануєш його камерою — відкривається пульт.', how3: 'Пропонуєш локації, персонажів і ситуації та голосуєш за команди.',
+      howTitle: 'Як це працює', how1: 'На шоу ведучий показує QR-код або каже код на вході.', how2: 'Скануєш QR камерою чи вводиш код вище — відкривається пульт.', how3: 'Пропонуєш локації, персонажів і ситуації та голосуєш за команди.',
       followTitle: 'Слідкуй за нами',
+      joinTitle: 'Увійти на шоу', joinText: 'Введи код із 4 цифр, який тобі сказали на вході.', joinButton: 'Увійти',
+      joinWrong: 'Код не підходить. Перевір цифри або спитай на вході.', joinError: 'Немає зв’язку. Спробуй ще раз.',
     },
     en: {
       live: 'Live', ideaTitle: 'Suggest ideas for the show', send: 'Send', placeholder: 'A place, a job, a situation…',
@@ -279,8 +293,10 @@
       homeTitle: 'Cloud Moods Live', homeText: 'An audience remote for improv shows: suggest scene ideas and vote for teams right from your phone.',
       showsTitle: 'Upcoming shows', showsEmpty: 'No new announcements yet. Follow us so you do not miss one.',
       tickets: 'Tickets', calendar: 'Add to calendar',
-      howTitle: 'How it works', how1: 'At the show the host puts up a QR code.', how2: 'Scan it with your camera and the remote opens.', how3: 'Suggest places, characters and situations, and vote for teams.',
+      howTitle: 'How it works', how1: 'At the show the host puts up a QR code or gives you a code at the door.', how2: 'Scan the QR or type the code above and the remote opens.', how3: 'Suggest places, characters and situations, and vote for teams.',
       followTitle: 'Follow us',
+      joinTitle: 'Join the show', joinText: 'Enter the 4-digit code you were given at the door.', joinButton: 'Join',
+      joinWrong: 'That code does not match. Check the digits or ask at the door.', joinError: 'No connection. Please try again.',
     },
   };
 
@@ -297,7 +313,10 @@
       return saved && typeof saved.code === 'string' && Date.now() - saved.at < LAST_SHOW_MS ? saved.code : '';
     } catch { return ''; }
   };
-  const code = params.get('c') || tgStart || lastShow();
+  // The channel post opens the bot with startapp=join: a viewer who already joined (QR) goes straight back to the show,
+  // anyone else gets the door-code field.
+  const wantsJoin = tgStart === 'join' || params.get('join') === '1';
+  const code = [params.get('c'), tgStart, lastShow()].find(value => /^[a-f0-9]{10}$/.test(value || '')) || '';
   if (/^[a-f0-9]{10}$/.test(code)) { try { localStorage.setItem(LAST_SHOW_KEY, JSON.stringify({ code, at: Date.now() })); } catch { /* private mode: no memory */ } }
   const isScreen = params.get('screen') === '1';
   const $ = id => document.getElementById(id);
@@ -410,7 +429,28 @@
     $('h-follow').hidden = links.length === 0;
   }
 
-  if (!/^[a-f0-9]{10}$/.test(code)) { showHome(false); return; }
+  // Door code -> show code (supabase/show_live_pin.sql), then the same audience page the QR opens.
+  $('h-pin').addEventListener('input', event => { event.target.value = event.target.value.replace(/\D/g, '').slice(0, 4); });
+  $('h-join').addEventListener('submit', async event => {
+    event.preventDefault();
+    const pin = $('h-pin').value;
+    const status = $('h-join-status');
+    if (!/^[0-9]{4}$/.test(pin)) { status.textContent = t().joinWrong; return; }
+    $('h-join-send').disabled = true;
+    status.textContent = '';
+    try {
+      const found = await rpc('impro_show_join', { p_pin: pin, p_client: clientId });
+      if (typeof found !== 'string' || !/^[a-f0-9]{10}$/.test(found)) { status.textContent = t().joinWrong; return; }
+      try { localStorage.setItem(LAST_SHOW_KEY, JSON.stringify({ code: found, at: Date.now() })); } catch { /* private mode */ }
+      location.replace(`${location.pathname}?c=${found}`);
+    } catch {
+      status.textContent = t().joinError;
+    } finally {
+      $('h-join-send').disabled = false;
+    }
+  });
+
+  if (!/^[a-f0-9]{10}$/.test(code)) { showHome(false); if (wantsJoin) $('h-pin').focus(); return; }
 
   // ---- state shared by the host ----
   let view = null;
@@ -622,7 +662,7 @@
   async function poll() {
     try {
       const data = await rpc('impro_show_view', { p_code: code, p_client: clientId });
-      if (!data) { try { localStorage.removeItem(LAST_SHOW_KEY); } catch { /* no storage */ } showHome(true); return; }
+      if (!data) { try { localStorage.removeItem(LAST_SHOW_KEY); } catch { /* no storage */ } showHome(!wantsJoin); return; }
       misses = 0;
       readView(data);
       if (isScreen) { show('screen'); renderScreen(); } else { show('audience'); renderAudience(); }
